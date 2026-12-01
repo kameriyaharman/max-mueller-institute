@@ -33,7 +33,7 @@ export default async function Registration({ searchParams }) {
     mode: b.mode || 'Online',
     label: [b.course_name, b.start_date ? `starts ${fmtDate(b.start_date)}` : 'start date to be confirmed', b.days, b.timing, b.mode].filter(Boolean).join(' · '),
   }));
-  const links = { privacy: '/privacy-policy', terms: g.terms_url || '/terms-of-use', admission: g.admission_policy_url || '' };
+  const links = { privacy: '/privacy-policy', terms: g.terms_url || '/terms-of-use', admission: g.admission_policy_url || '/refund-and-cancellation-policy' };
   const crumbs = [{ name: 'Student Registration', url: PATH }];
   const steps = [
     [ClipboardList, 'Fill the form', 'Your details, course package, learning mode and batch preference.'],
@@ -69,7 +69,7 @@ export default async function Registration({ searchParams }) {
                 <li><MapPin size={16} /> {g.address || 'G-4, First Floor, Hauz Khas, New Delhi – 110016'}</li>
                 <li><Phone size={16} /> <a href={tel(g.phone1)}>{g.phone1}</a>{g.phone2 && <> / <a href={tel(g.phone2)}>{g.phone2}</a></>}</li>
                 <li><Mail size={16} /> <a href={`mailto:${g.email || 'info@maxmuellerinstitute.com'}`}>{g.email || 'info@maxmuellerinstitute.com'}</a></li>
-                <li><FileText size={16} /> <a href="/privacy-policy">Privacy Policy</a> · <a href={links.terms}>Terms</a></li>
+                <li><FileText size={16} /> <span><a href="/privacy-policy">Privacy Policy</a> · <a href={links.terms}>Terms &amp; Conditions</a> · <a href={links.admission}>Refund &amp; Cancellation Policy</a></span></li>
               </ul>
               <a className="btn btn-green btn-block mt-sm" href={waLink(g)} target="_blank" rel="noopener"><Brand name="whatsapp" size={17} /> WhatsApp us</a>
             </div>

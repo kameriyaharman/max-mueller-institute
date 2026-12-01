@@ -47,7 +47,7 @@ export default function Footer({ g, courses, pages }) {
         </div>
         <div className="wrap footer-bottom">
           <span>© {new Date().getFullYear()} {g.site_name}. All rights reserved.</span>
-          <span><Link href="/privacy-policy">Privacy Policy</Link> · <Link href="/terms-of-use">Terms of Use</Link> · <a href="/sitemap.xml">Sitemap</a></span>
+          <span><Link href="/privacy-policy">Privacy Policy</Link> · <Link href="/terms-of-use">Terms &amp; Conditions</Link> · <Link href="/refund-and-cancellation-policy">Refund &amp; Cancellation Policy</Link> · <Link href="/disclaimer">Disclaimer</Link> · <a href="/sitemap.xml">Sitemap</a></span>
         </div>
       </footer>
       <a className="wa-float" href={waLink(g)} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><Brand name="whatsapp" size={28} /></a>
