@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useRef, useState, useTransition } from 'react';
-import { User, Phone, Mail, MapPin, BookOpen, Send, Loader2, Calendar, Home, Hash, Globe, CalendarDays, Clock, Users, CreditCard, AlertCircle, IndianRupee, School } from 'lucide-react';
+import { User, Phone, Mail, MapPin, BookOpen, Send, Loader2, Calendar, Home, Hash, Globe, CalendarDays, Clock, Users, CreditCard, AlertCircle, IndianRupee, School, BadgeCheck } from 'lucide-react';
 import Select from './Select';
 import Brand from './Brand';
 import { BATCH_TYPES, MODES, inr, firstLevel } from '@/lib/reg-shared';
@@ -87,7 +87,7 @@ export default function RegistrationForm({ action, packages, batches, selected, 
           {BATCH_TYPES.map((t) => <label key={t}><input type="radio" name="batch_type" value={t} required defaultChecked={t === BATCH_TYPES[0]} /><span><Clock size={15} />{t}</span></label>)}
         </fieldset>
         <F label="Preferred start / batch" full><Select key={course + mode} name="batch" options={batchOptions} icon={CalendarDays} defaultValue={NEXT} /></F>
-        <p className="full muted small reg-note">Durations are indicative. Batch availability and start date are confirmed by the institute.</p>
+        <p className="full muted small reg-note">Batch availability and start date are confirmed by the institute.</p>
       </Sec>
 
       <Sec n="4" title="Previous German learning">
@@ -115,14 +115,23 @@ export default function RegistrationForm({ action, packages, batches, selected, 
       </Sec>
 
       <Sec n="7" title="Declaration & consent">
-        <label className="check full"><input type="checkbox" name="agree_info" required /> <span>I confirm that the information provided is correct.</span></label>
-        <label className="check full"><input type="checkbox" name="agree_terms" required /> <span>I agree to the institute’s <a href={links.terms} target="_blank" rel="noopener">Terms &amp; Conditions</a>{links.admission ? <> and <a href={links.admission} target="_blank" rel="noopener">Admission / Cancellation Policy</a></> : ' and Admission Policy'}, and the <a href={links.privacy} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-        <label className="check full"><input type="checkbox" name="agree_verify" required /> <span>I understand that registration is subject to verification and admission confirmation.</span></label>
+        <label className="check full"><input type="checkbox" name="agree_info" required /> <span>I confirm that all information provided is correct.</span></label>
+        <label className="check full"><input type="checkbox" name="agree_terms" required /> <span>I agree to the institute&apos;s <a href={links.terms} target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span></label>
+        <label className="check full"><input type="checkbox" name="agree_verify" required /> <span>I understand that registration is subject to verification and admission confirmation by the institute.</span></label>
       </Sec>
+
+      <div className="reg-auto">
+        <span className="reg-auto-ic"><BadgeCheck size={22} /></span>
+        <div>
+          <b>Automatic Registration Number</b>
+          <small>Sample registration ID</small>
+          <span className="reg-auto-no">MMI-2027-0001</span>
+          <p>Each successful registration receives a unique sequential number from the server.</p>
+        </div>
+      </div>
 
       {err && <p className="form-err" role="alert"><AlertCircle size={17} /> {err}</p>}
       <button className="btn btn-red btn-block btn-lg" type="submit" disabled={pending}>{pending ? <><Loader2 size={17} className="spin" /> Submitting…</> : <><Send size={17} /> Submit Registration</>}</button>
-      <p className="muted small center mt-sm">You will get a registration number (MMI-YYYY-0001) and a PDF acknowledgement after submitting.</p>
     </form>
   );
 }
