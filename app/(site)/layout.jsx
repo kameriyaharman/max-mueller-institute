@@ -16,7 +16,8 @@ export async function generateMetadata() {
   const g = await getGeneral();
   return {
     icons: g.favicon || g.logo ? { icon: g.favicon || g.logo } : undefined,
-    verification: g.google_verification ? { google: g.google_verification } : undefined,
+    // Search Console property verification (client code Dec 2026) + any code saved in Admin → Site settings
+    verification: { google: [...new Set(['rV8D0ezJ-r-mUFpcilDx4le00Vo7OhoRLczNoHmhOgg', ...String(g.google_verification || '').split(/[\s,]+/).filter(Boolean)])] },
   };
 }
 
