@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Inbox, GraduationCap, CalendarDays, Users, Star, FileStack, Newspaper, Image as ImageIcon,
-  PanelsTopLeft, Settings, CornerDownRight, RefreshCw, KeyRound,
+  PanelsTopLeft, Settings, CornerDownRight, RefreshCw, KeyRound, ClipboardList,
 } from 'lucide-react';
 
 export default function SideNav({ sections }) {
@@ -16,6 +16,7 @@ export default function SideNav({ sections }) {
     <nav>
       <L href="/admin" icon={LayoutDashboard} exact>Dashboard</L>
       <L href="/admin/enquiries" icon={Inbox}>Enquiries</L>
+      <L href="/admin/registrations" icon={ClipboardList}>Registrations</L>
       <small>Courses</small>
       <L href="/admin/r/courses" icon={GraduationCap}>Courses &amp; fees</L>
       <L href="/admin/r/batches" icon={CalendarDays}>Batches</L>

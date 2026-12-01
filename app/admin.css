@@ -129,3 +129,9 @@ input[readonly]{background:#f4f6fb;color:var(--muted)}
 .del-form{margin-top:4px}
 .view-site{white-space:nowrap}
 @media (max-width:600px){ .bar .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1} }
+/* Registrations */
+.fgrid label{display:grid;gap:6px;font-weight:600;font-size:13px}
+.fgrid .full{grid-column:1/-1}
+.fgrid input[readonly]{background:#f6f7f9}
+.t.kv th{width:230px;text-align:left;font-weight:600;color:#64748b;background:none}
+.page-head .btns{display:flex;gap:8px;flex-wrap:wrap}

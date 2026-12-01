@@ -80,6 +80,7 @@ export default function Header({ g, courses, programs }) {
           <Link href="/german-course-batches" className={cls('/german-course-batches')}>Batches &amp; Fees</Link>
           <Link href="/online-german-classes" className={cls('/online-german-classes')}>Online Classes</Link>
           <Link href="/german-exam-preparation" className={cls('/german-exam-preparation')}>Exam Prep</Link>
+          <Link href="/registration" className={cls('/registration')}>Registration</Link>
           {/* Hauz Khas, About and Contact live in the footer */}
           <Link href="/enroll-now" className="btn btn-red btn-sm"><CalendarCheck size={16} /> Enroll Now</Link>
         </nav>
