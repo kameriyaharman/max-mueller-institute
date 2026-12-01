@@ -10,7 +10,7 @@ import { tel, waLink } from '@/lib/util';
 const PATH = '/free-demo';
 const DEF = {
   h1: 'Book Your Free German', h1_accent: 'Demo Class',
-  intro: 'Meet a trainer, experience a live class and get guidance on the right level and batch — before you enrol.',
+  intro: 'Meet a trainer, experience a live class and get guidance on the right level and batch — before you enroll.',
   meta_title: 'Book a Free German Demo Class | Max Mueller Institute',
   meta_desc: 'Book a free German demo class at Max Mueller Institute — online or at our Hauz Khas, Delhi centre. Meet the trainer and find the right level and batch.',
 };
@@ -42,7 +42,7 @@ export default async function FreeDemo({ searchParams }) {
               {steps.map(([I, t, d]) => <div className="info" key={t}><span className="ib yellow"><I size={19} /></span><div><b>{t}</b><small>{d}</small></div></div>)}
             </div>
             <ul className="checks mt">
-              <li><CircleCheck size={18} /> Free, no obligation to enrol</li>
+              <li><CircleCheck size={18} /> Free, no obligation to enroll</li>
               <li><CircleCheck size={18} /> Online or at our Hauz Khas centre</li>
               <li><CircleCheck size={18} /> A1 to C2 levels</li>
             </ul>

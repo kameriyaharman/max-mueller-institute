@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  Clock, Monitor, CalendarDays, ArrowRight, Quote, Star, Phone, CalendarCheck, ChevronRight,
+  Clock, Monitor, CalendarDays, ArrowRight, Quote, Star, Phone, CalendarCheck, ChevronRight, IndianRupee, Laptop, School,
 } from 'lucide-react';
 import Brand from './Brand';
 import { inr, fmtDate, initials, tel, waLink, feeText } from '@/lib/util';
@@ -36,30 +36,28 @@ export function PageHero({ crumbs = [], h1, accent, intro, children }) {
   );
 }
 
+// Standard course card: level, duration, price, learning mode and one enquiry button — same for every course
 export function CourseCard({ c, noImage, delay }) {
   return (
     <article className="ccard" data-reveal data-reveal-delay={delay}>
       {!noImage && (
-        <Link href={`/${c.slug}`} className="ccard-img" tabIndex={-1} aria-hidden="true" data-cursor="View">
+        <Link href={`/${c.slug}`} className="ccard-img" tabIndex={-1} aria-hidden="true">
           {c.image ? <img src={c.image} alt={`${c.name} level German coaching`} loading="lazy" width="400" height="248" /> : <span className="ph-level">{c.code}</span>}
-          <span className="code">{c.code}</span>
         </Link>
       )}
       <div className="ccard-body">
-        <div className="ccard-head"><h3><Link href={`/${c.slug}`}>{c.name}</Link></h3><span className="pill">{c.tag}</span></div>
-        <p>{c.short_desc}</p>
-        <ul className="ccard-meta">
-          <li><Clock size={15} /> {c.duration}</li>
-          <li><Monitor size={15} /> {c.mode}</li>
-          <li><CalendarDays size={15} /> Next batch: {c.next_batch ? fmtDate(c.next_batch, false) : (c.next_batch_text || 'On request')}</li>
-        </ul>
-        <div className="ccard-foot">
-          <span className="fee"><small>Course fee</small>{feeText(c)}</span>
-          <span className="ccard-actions">
-            <Link className="btn btn-ghost btn-xs" href={`/${c.slug}`} aria-label={`${c.name} course details`}>View Details</Link>
-            <Link className="btn btn-red btn-xs" href={`/free-demo?course=${encodeURIComponent(c.name)}`}>Enquire Now</Link>
-          </span>
+        <div className="ccard-head">
+          <span className="lvl-badge">{c.code}</span>
+          <h3><Link href={`/${c.slug}`}>{c.name}</Link></h3>
+          {c.tag && <small className="ccard-tag">{c.tag}</small>}
         </div>
+        <dl className="ccard-facts">
+          <div><dt><Clock size={15} /> Duration</dt><dd>{c.duration || 'As per batch'}</dd></div>
+          <div><dt><Monitor size={15} /> Mode</dt><dd>Online &amp; Classroom</dd></div>
+          <div><dt><IndianRupee size={15} /> Course fee</dt><dd className="fee">{feeText(c)}</dd></div>
+        </dl>
+        <Link className="btn btn-red btn-block ccard-cta" href={`/enroll-now?course=${encodeURIComponent(c.code.replace(/\s*level/i, '').replace(/\.\d$/, ''))}`}>Enquire About This Course <ArrowRight size={15} className="arrow" /></Link>
+        <Link className="ccard-more" href={`/${c.slug}`}>View course details</Link>
       </div>
     </article>
   );
@@ -84,14 +82,12 @@ export function CTA({ g, home = {}, eyebrow, title, accent, sub, demoLabel, demo
       <div className="wrap">
         <div className="cta" data-reveal>
           <div>
-            <Eyebrow light>{eyebrow || home.cta_eyebrow || 'Try before you enrol'}</Eyebrow>
+            <Eyebrow light>{eyebrow || home.cta_eyebrow || 'Try before you enroll'}</Eyebrow>
             <h2>{title || home.cta_title || 'Book your free German'} <em className="accent">{accent ?? (home.cta_accent || 'demo class.')}</em></h2>
             <p>{sub || home.cta_sub || 'Meet the trainer, experience the class and find the right level and batch.'}</p>
           </div>
           <div className="cta-actions">
-            <Link className="btn btn-yellow btn-lg" href={demoHref || '/free-demo'}><CalendarCheck size={18} /> {demoLabel || 'Book a Free Demo'}</Link>
-            <a className="btn btn-green btn-lg" href={waLink(g)} target="_blank" rel="noopener"><Brand name="whatsapp" size={18} /> WhatsApp Us</a>
-            <a className="btn btn-outline-light btn-lg" href={tel(g.phone1)}><Phone size={18} /> Call Now</a>
+            <Link className="btn btn-red btn-lg" href={demoHref || '/free-demo'}><CalendarCheck size={18} /> {demoLabel || 'Book Your Free Demo Class'}</Link>
           </div>
           <div className="flagbar"><i /><i /><i /></div>
         </div>
@@ -116,16 +112,16 @@ export function BatchRows({ batches, showCourse }) {
             return (
               <tr key={b.id} data-level={b.code} data-mode={(b.mode || '').toLowerCase()} data-weekend={/sat|sun/i.test(b.days || '') ? 1 : 0}>
                 <td className="t-head">{showCourse ? <Link href={`/${b.course_slug}`}><span className="lvl-tag">{b.code}</span> <b>{b.course_name}</b></Link> : <b>{label}</b>}</td>
-                <td data-label="Start date">{b.start_date ? fmtDate(b.start_date) : 'TBA'}</td><td data-label="Days">{b.days}</td><td data-label="Timing">{b.timing}</td><td data-label="Mode">{b.mode}</td>
+                <td data-label="Start date">{b.start_date ? fmtDate(b.start_date) : 'TBA'}</td><td data-label="Days">{b.days}<span className="day-tag">{/sat|sun/i.test(b.days || '') ? 'Weekend' : 'Weekday'}</span></td><td data-label="Timing">{b.timing}</td><td data-label="Mode"><span className={`mode-badge ${/offline|class/i.test(b.mode || '') && !/online/i.test(b.mode || '') ? 'off' : /offline/i.test(b.mode || '') ? 'both' : 'on'}`}>{/online/i.test(b.mode || '') && /offline/i.test(b.mode || '') ? 'Online + Classroom' : /offline/i.test(b.mode || '') ? 'Classroom' : 'Online'}</span></td>
                 {showCourse && <><td data-label="Duration">{b.duration}</td><td data-label="Fee"><b>{b.fee ? inr(b.fee) : (b.fee_text || 'On request')}</b></td></>}
                 <td data-label="Seats" className="t-seats"><span className={`badge ${a[1]}`}>{a[0]}</span></td>
                 {showCourse && <td className="t-act">{b.availability === 'full'
-                  ? <Link className="btn btn-ghost btn-xs" href={`/free-demo?course=${encodeURIComponent(b.course_name)}`}>Join waitlist</Link>
-                  : <Link className="btn btn-red btn-xs" href={`/free-demo?course=${encodeURIComponent(b.course_name)}`}>Enquire <ArrowRight size={13} className="arrow" /></Link>}</td>}
+                  ? <Link className="btn btn-ghost btn-xs" href={`/enroll-now?course=${encodeURIComponent((b.code || '').replace(/\s*level/i, '').replace(/\.\d$/, ''))}`}>Join waitlist</Link>
+                  : <Link className="btn btn-dark btn-xs" href={`/enroll-now?course=${encodeURIComponent((b.code || '').replace(/\s*level/i, '').replace(/\.\d$/, ''))}`}>Enquire <ArrowRight size={13} className="arrow" /></Link>}</td>}
               </tr>
             );
           })}
-          {!batches.length && <tr><td colSpan={9} className="muted">New batches are being scheduled — <Link href="/free-demo">enquire now</Link> and we&apos;ll share dates.</td></tr>}
+          {!batches.length && <tr><td colSpan={9} className="muted">New batches are being scheduled — <Link href="/enroll-now">enquire now</Link> and we&apos;ll share dates.</td></tr>}
         </tbody>
       </table>
     </div>

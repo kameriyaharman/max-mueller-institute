@@ -72,8 +72,8 @@ export default function Header({ g, courses, programs }) {
                 </Link>
               </div>
               <div className="mega-cta">
-                <span><b>Not sure which level?</b> A trainer will guide you in a free demo.</span>
-                <Link href="/free-demo" className="btn btn-yellow btn-xs">Book demo <ArrowRight size={14} className="arrow" /></Link>
+                <span><b>Find Your German Language Level</b> A trainer will guide you in a free demo.</span>
+                <Link href="/free-demo" className="btn btn-red btn-xs">Book Your Free Demo Class <ArrowRight size={14} className="arrow" /></Link>
               </div>
             </div>
           </div>

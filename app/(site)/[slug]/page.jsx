@@ -12,6 +12,7 @@ import { getGeneral, getSetting, upcomingBatches, getReviews } from '@/lib/data'
 import * as db from '@/lib/db';
 import { meta, breadcrumbSchema, faqSchema, siteUrl } from '@/lib/seo';
 import { feeText, initials, stripTags, tel, waLink } from '@/lib/util';
+import { splitCourseBody, listItems, subSections } from '@/lib/course-sections';
 
 const getCourse = (slug) => db.one('SELECT * FROM courses WHERE slug=$1 AND published', [slug]);
 const getCms = (slug) => db.one('SELECT * FROM pages WHERE slug=$1 AND NOT core AND published', [slug]);
@@ -48,6 +49,21 @@ async function CoursePage({ c }) {
   reviews.sort((a, b) => (b.course_id === c.id) - (a.course_id === c.id));
   const crumbs = [{ name: 'German Courses', url: '/german-courses' }, { name: c.code, url: `/${c.slug}` }];
   const wa = waLink(g, `Hi, I am interested in the ${c.name} course. Please share upcoming batches and details.`);
+  const options = Array.isArray(g.enroll_courses) && g.enroll_courses.length ? g.enroll_courses : undefined;
+
+  // one place for each topic: overview → what you will learn → syllabus → highlights
+  const sec = splitCourseBody(c.body_html);
+  const outcomes = (c.objectives || []).length ? c.objectives : sec.outcomes.flatMap((o) => listItems(o.html));
+  const modules = sec.modules.flatMap((m) => subSections(m.html).items);
+  const modulesLead = sec.modules.map((m) => subSections(m.html).lead).join('');
+  const syllabus = [
+    ...(modules.length ? modules : sec.structure.map((x) => ({ title: x.title || 'Course structure', html: x.html }))),
+    ...sec.grammar.map((x) => ({ title: x.title || 'Grammar focus', html: x.html })),
+  ];
+  const highlights = sec.highlights.flatMap((h) => listItems(h.html));
+  const material = sec.material.map((m) => m.html).join('');
+  const overview = [...sec.path, ...sec.about, ...sec.other].map((x) => (x.title && !/about the course/i.test(x.title) ? `<h3>${x.title}</h3>` : '') + x.html).join('');
+
   return (
     <>
       <JsonLd data={[breadcrumbSchema(crumbs), {
@@ -66,73 +82,103 @@ async function CoursePage({ c }) {
             <div className="chips">
               <span className="chip sm"><Clock size={14} /> {c.duration}</span>
               <span className="chip sm"><IndianRupee size={14} /> {feeText(c).replace('₹', '')}</span>
-              <span className="chip sm"><Monitor size={14} /> Online &amp; offline</span>
+              <span className="chip sm"><Monitor size={14} /> Online and Classroom Learning</span>
               <span className="chip sm"><Award size={14} /> Certificate</span>
             </div>
             <div className="btn-row">
-              <a className="btn btn-yellow" href="#demo"><CalendarCheck size={17} /> Book a Free Demo</a>
-              <a className="btn btn-green" href={wa} target="_blank" rel="noopener"><Brand name="whatsapp" size={17} /> WhatsApp</a>
-              <a className="btn btn-outline-light" href={tel(g.phone1)}><Phone size={17} /> Call</a>
+              <a className="btn btn-red" href="#demo"><CalendarCheck size={17} /> Book Your Free Demo Class</a>
             </div>
           </div>
           {c.image && <div className="ch-img" data-reveal data-reveal-delay="2"><img src={c.image} alt={`${c.name} level German coaching at Max Mueller Institute`} width="380" height="380" fetchPriority="high" /></div>}
         </div>
       </section>
 
-      <section className="section alt">
+      <nav className="course-nav" aria-label="On this page">
+        <div className="wrap">
+          <a href="#overview">Overview</a>
+          {outcomes.length > 0 && <a href="#learn">What you will learn</a>}
+          {syllabus.length > 0 && <a href="#syllabus">Syllabus</a>}
+          <a href="#batches">Batches &amp; fees</a>
+          {(c.faqs || []).length > 0 && <a href="#faqs">FAQs</a>}
+        </div>
+      </nav>
+
+      <section className="section alt course-sec">
         <div className="wrap course-layout">
-          <div>
-            <div className="grid2">
-              <div className="box" data-reveal><Eyebrow>Course objectives</Eyebrow><ul className="dots">{(c.objectives || []).map((o) => <li key={o}><CircleCheck size={16} />{o}</li>)}</ul></div>
-              <div className="box" data-reveal data-reveal-delay="2"><Eyebrow>Who should join</Eyebrow><ul className="dots">{(c.audience || []).map((o) => <li key={o}><CircleCheck size={16} />{o}</li>)}</ul></div>
+          <div className="course-main">
+            <div className="cblock" id="overview" data-reveal>
+              <Eyebrow>Course overview</Eyebrow>
+              <h2>About the {c.code} course</h2>
+              {overview ? <Html html={overview} /> : <p className="muted">{c.short_desc}</p>}
+              {(c.audience || []).length > 0 && <>
+                <h3 className="mt">Who should join</h3>
+                <ul className="pill-list">{c.audience.map((o) => <li key={o}><CircleCheck size={15} />{o}</li>)}</ul>
+              </>}
             </div>
 
-            <h2 className="mt-lg" data-reveal>What you will learn</h2>
-            <div className="grid3 mt-sm">
-              {(c.learn || []).map((l, i) => <div className="scard" key={l.title} data-reveal data-reveal-delay={(i % 3) + 1}><span className="ib"><Icon name={LEARN_ICON[l.title] || 'check'} size={18} /></span><b>{l.title}</b><p>{l.desc}</p></div>)}
-            </div>
-
-            <h2 className="mt-lg" data-reveal>Batch timings</h2>
-            <div className="mt-sm"><BatchRows batches={batches} /></div>
-
-            <div className="grid2 mt">
-              <div className="box" data-reveal><Eyebrow>Study material</Eyebrow><p className="muted" style={{ display: 'flex', gap: 10 }}><BookMarked size={18} style={{ flex: 'none', color: 'var(--red)' }} />{c.study_material}</p></div>
-              {trainer && <div className="box trainer-box" data-reveal data-reveal-delay="2">
-                {trainer.photo ? <img className="avatar lg" src={trainer.photo} alt={trainer.name} /> : <span className="avatar lg">{initials(trainer.name)}</span>}
-                <div><Eyebrow>Trainer</Eyebrow><b>{trainer.name}</b><small className="muted">{trainer.role}{trainer.qualification ? ` · ${trainer.qualification}` : ''}</small></div>
+            {outcomes.length > 0 && <div className="cblock" id="learn" data-reveal>
+              <Eyebrow>Learning outcomes</Eyebrow>
+              <h2>What you will learn</h2>
+              <ul className="dots two">{outcomes.map((o) => <li key={o}><CircleCheck size={16} />{o}</li>)}</ul>
+              {(c.learn || []).length > 0 && <div className="skills mt">
+                {c.learn.map((l) => <div className="skill" key={l.title}><span className="ib"><Icon name={LEARN_ICON[l.title] || 'check'} size={16} /></span><div><b>{l.title}</b><small>{l.desc}</small></div></div>)}
               </div>}
+            </div>}
+
+            {syllabus.length > 0 && <div className="cblock" id="syllabus" data-reveal>
+              <Eyebrow>Syllabus</Eyebrow>
+              <h2>Course modules &amp; topics</h2>
+              {modulesLead && <Html html={modulesLead} className="prose muted" />}
+              <div className="faqs acc">
+                {syllabus.map((m, i) => <details key={m.title + i} open={i === 0}><summary>{m.title}<span className="plus"><Plus size={16} /></span></summary><Html html={m.html} /></details>)}
+              </div>
+            </div>}
+
+            {(highlights.length > 0 || material || c.study_material) && <div className="cblock" data-reveal>
+              <div className="grid2 hl-grid">
+                {highlights.length > 0 && <div><Eyebrow>Key highlights</Eyebrow><ul className="dots">{highlights.map((h) => <li key={h}><CircleCheck size={16} />{h}</li>)}</ul></div>}
+                <div>
+                  <Eyebrow>Study material</Eyebrow>
+                  {material ? <Html html={material} /> : <p className="muted" style={{ display: 'flex', gap: 10 }}><BookMarked size={18} style={{ flex: 'none', color: 'var(--red)' }} />{c.study_material}</p>}
+                  {trainer && <div className="trainer-box mt">
+                    {trainer.photo ? <img className="avatar lg" src={trainer.photo} alt={trainer.name} /> : <span className="avatar lg">{initials(trainer.name)}</span>}
+                    <div><small className="muted">Trainer</small><b>{trainer.name}</b><small className="muted">{trainer.role}{trainer.qualification ? ` · ${trainer.qualification}` : ''}</small></div>
+                  </div>}
+                </div>
+              </div>
+            </div>}
+
+            <div className="cblock" id="batches" data-reveal>
+              <Eyebrow>Batches &amp; fees</Eyebrow>
+              <h2>Upcoming {c.code} batches</h2>
+              <BatchRows batches={batches} />
             </div>
 
-            {c.body_html && <div className="box mt-lg" data-reveal><Html html={c.body_html} /></div>}
-
-            {reviews.length > 0 && <>
-              <h2 className="mt-lg" data-reveal>Reviews</h2>
+            {reviews.length > 0 && <div className="cblock plain" data-reveal>
+              <h2>Student reviews</h2>
               <div className="grid2 mt-sm">{reviews.slice(0, 2).map((r, i) => <ReviewCard key={r.id} r={r} delay={i + 1} />)}</div>
-            </>}
+            </div>}
 
-            {(c.faqs || []).length > 0 && <>
-              <h2 className="mt-lg" data-reveal>FAQs</h2>
-              <div className="faqs mt-sm" data-reveal>
+            {(c.faqs || []).length > 0 && <div className="cblock plain" id="faqs" data-reveal>
+              <h2>FAQs</h2>
+              <div className="faqs mt-sm">
                 {c.faqs.map((f, i) => <details key={f.q} open={i === 0}><summary>{f.q}<span className="plus"><Plus size={16} /></span></summary><div>{f.a}</div></details>)}
               </div>
-            </>}
+            </div>}
           </div>
 
           <aside>
             <div className="sticky">
               <div className="form-card" id="demo">
                 <Eyebrow>Free demo class</Eyebrow>
-                <h3>Book your free demo</h3>
-                <DemoForm action={submitEnquiry} page={`/${c.slug}`} course={c.name} />
-                <div className="btn-row two">
-                  <a className="btn btn-green btn-sm" href={wa} target="_blank" rel="noopener"><Brand name="whatsapp" size={15} /> WhatsApp</a>
-                  <a className="btn btn-ghost btn-sm" href={tel(g.phone1)}><Phone size={15} /> Call</a>
-                </div>
+                <h3>Book Your Free Demo Class</h3>
+                <DemoForm action={submitEnquiry} page={`/${c.slug}`} course={c.name} level={c.code} options={options} />
+                <p className="form-alt">Prefer to talk? <a href={tel(g.phone1)}><Phone size={14} /> {g.phone1}</a> · <a href={wa} target="_blank" rel="noopener"><Brand name="whatsapp" size={14} /> WhatsApp</a></p>
               </div>
               <dl className="facts">
                 <div><dt><Clock size={15} /> Duration</dt><dd>{c.duration}</dd></div>
                 <div><dt><IndianRupee size={15} /> Fee</dt><dd>{feeText(c)}</dd></div>
-                <div><dt><Monitor size={15} /> Mode</dt><dd>{c.mode}</dd></div>
+                <div><dt><Monitor size={15} /> Mode</dt><dd>Online and Classroom</dd></div>
                 {next && <div><dt><ArrowRight size={15} /> Next level</dt><dd><Link href={`/${next.slug}`}>{next.name}</Link></dd></div>}
               </dl>
             </div>
@@ -169,7 +215,7 @@ async function CmsPage({ p }) {
           </article>
           {!legal && <aside>
             <div className="sticky">
-              <div className="form-card"><Eyebrow>Free demo class</Eyebrow><h3>Book your free demo</h3><DemoForm action={submitEnquiry} page={`/${p.slug}`} course={p.title} /></div>
+              <div className="form-card"><Eyebrow>Free demo class</Eyebrow><h3>Book Your Free Demo Class</h3><DemoForm action={submitEnquiry} page={`/${p.slug}`} course={p.title} options={Array.isArray(g.enroll_courses) && g.enroll_courses.length ? g.enroll_courses : undefined} /></div>
               {others.length > 0 && <div className="box mt-sm"><b>Related</b><ul className="links">
                 {others.map((o) => <li key={o.slug}><Link href={`/${o.slug}`}>{o.title}<ArrowRight size={15} /></Link></li>)}
                 <li><Link href="/german-courses">All German courses<ArrowRight size={15} /></Link></li>

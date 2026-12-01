@@ -5,7 +5,7 @@ import { ContactForm } from '@/components/forms';
 import { submitEnquiry } from '@/lib/actions';
 import { getGeneral, getPage, getCourses } from '@/lib/data';
 import { meta, breadcrumbSchema } from '@/lib/seo';
-import { tel, waLink } from '@/lib/util';
+import { tel, waLink, mapSrc } from '@/lib/util';
 
 const PATH = '/contact';
 export async function generateMetadata() {
@@ -30,11 +30,14 @@ export default async function Contact({ searchParams }) {
             {g.hours && <div className="info"><span className="ib yellow"><Clock size={19} /></span><div><small>Opening hours</small><b>{g.hours}</b></div></div>}
             <a className="info" href={waLink(g)} target="_blank" rel="noopener"><span className="ib green"><Brand name="whatsapp" size={19} /></span><div><small>WhatsApp</small><b>Chat with admissions</b></div></a>
             {g.payment_link && <a className="info" href={g.payment_link} target="_blank" rel="noopener"><span className="ib yellow"><CreditCard size={19} /></span><div><small>Already enrolled?</small><b>Pay fees online</b></div></a>}
-            {g.map_embed && <div className="map"><iframe src={g.map_embed} loading="lazy" title="Map to Max Mueller Institute" referrerPolicy="no-referrer-when-downgrade" /></div>}
           </div>
-          <div className="form-card" data-reveal data-reveal-delay="2">
+          <div className="form-card contact-form" data-reveal data-reveal-delay="2">
             <ContactForm action={submitEnquiry} courses={courses.map((c) => ({ slug: c.slug, name: c.name }))} initialTab={sp?.tab === 'demo' ? 'demo' : 'contact'} selected={sp?.course || ''} />
           </div>
+        </div>
+        <div className="wrap mt-lg" data-reveal>
+          <div className="map wide"><iframe src={mapSrc(g)} loading="lazy" title="Map to Max Mueller Institute, Hauz Khas" referrerPolicy="no-referrer-when-downgrade" /></div>
+          <div className="btn-row mt-sm"><a className="btn btn-ghost" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(g.address || '')}`} target="_blank" rel="noopener"><MapPin size={16} /> Get Directions</a></div>
         </div>
       </section>
     </>

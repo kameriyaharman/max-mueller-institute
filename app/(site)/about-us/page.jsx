@@ -1,4 +1,5 @@
-import { Target, Eye, Star, PlayCircle } from 'lucide-react';
+import Link from 'next/link';
+import { Target, Eye, Star, PlayCircle, Flag, Layers, Laptop, MapPin, Compass, UserCheck, CalendarDays, BookOpenCheck, CalendarCheck } from 'lucide-react';
 import { PageHero, CTA, Eyebrow, ReviewCard, Html, JsonLd } from '@/components/ui';
 import { getGeneral, getSetting, getPage, getReviews } from '@/lib/data';
 import * as db from '@/lib/db';
@@ -6,6 +7,20 @@ import { meta, breadcrumbSchema } from '@/lib/seo';
 import { initials } from '@/lib/util';
 
 const PATH = '/about-us';
+// Facts from the institute's own About page (old website): Delhi since 2018, A1–C2, online + in-person,
+// counsellor guidance, weekday & weekend batches. No invented numbers.
+const JOURNEY = (since) => [
+  [Flag, since, 'Started in Delhi', 'Max Mueller Institute began teaching German in Delhi.'],
+  [Layers, 'A1 – C2', 'Complete CEFR pathway', 'Structured courses for every level, from beginner to mastery.'],
+  [Laptop, 'Online + Classroom', 'Learn your way', 'Live online classes and classroom batches with the same curriculum.'],
+  [MapPin, 'Today', 'Hauz Khas centre', 'Our centre in Hauz Khas, New Delhi, with weekday and weekend batches.'],
+];
+const EXPERIENCE = [
+  [Compass, 'Counsellor guidance', 'We understand each student’s goal and guide them to the right course and level.'],
+  [UserCheck, 'Individual attention', 'Every learner has a different pace — trainers support each student patiently.'],
+  [BookOpenCheck, 'Structured curriculum', 'CEFR-aligned courses that build speaking, listening, reading and writing.'],
+  [CalendarDays, 'Flexible batches', 'Weekday and weekend options, online or at our Hauz Khas centre.'],
+];
 export async function generateMetadata() {
   const p = await getPage('about-us');
   return meta({ title: p.meta_title, description: p.meta_desc, image: p.og_image, path: PATH });
@@ -17,21 +32,43 @@ export default async function About() {
     db.all('SELECT * FROM trainers WHERE published ORDER BY sort, id'), getReviews(),
   ]);
   const crumbs = [{ name: 'About Us', url: PATH }];
+  const since = about.since || '2018';
   return (
     <>
       <JsonLd data={[breadcrumbSchema(crumbs)]} />
       <PageHero crumbs={crumbs} h1={p.h1} accent={p.h1_accent} intro={p.intro} />
-      <section className="section">
+      <section className="section about-story">
         <div className="wrap two-col center">
-          <div className="logo-panel" data-reveal><img src={about.image || g.logo} alt={g.site_name} loading="lazy" /></div>
+          <div className="since-card" data-reveal>
+            {about.image && <img src={about.image} alt={g.site_name} loading="lazy" />}
+            <div className="since-badge"><small>Teaching German in Delhi since</small><b>{since}</b></div>
+          </div>
           <div data-reveal data-reveal-delay="2">
-            <Eyebrow>Who we are</Eyebrow>
+            <Eyebrow>Our story</Eyebrow>
+            <h2>German language learning <em className="accent red">since {since}</em></h2>
             <Html html={about.who_html} />
-            <div className="icard mt"><span className="ib yellow"><Target size={19} /></span><div><b>Mission</b><p>{about.mission}</p></div></div>
-            <div className="icard mt-sm"><span className="ib yellow"><Eye size={19} /></span><div><b>Vision</b><p>{about.vision}</p></div></div>
+          </div>
+        </div>
+        <div className="wrap">
+          <ol className="journey mt-lg" data-reveal>
+            {JOURNEY(since).map(([I, k, t, d]) => <li key={t}><span className="ib"><I size={18} /></span><small>{k}</small><b>{t}</b><p>{d}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section alt">
+        <div className="wrap">
+          <div className="sec-head" data-reveal><Eyebrow>Our experience</Eyebrow><h2>How we help you <em className="accent red">learn German</em></h2></div>
+          <div className="grid4">
+            {EXPERIENCE.map(([I, t, d], i) => <div className="scard" key={t} data-reveal data-reveal-delay={i + 1}><span className="ib"><I size={18} /></span><b>{t}</b><p>{d}</p></div>)}
+          </div>
+          <div className="grid2 mv mt-lg">
+            <div className="mv-card" data-reveal><span className="ib"><Target size={20} /></span><div><small>Our mission</small><p>{about.mission}</p></div></div>
+            <div className="mv-card" data-reveal data-reveal-delay="2"><span className="ib"><Eye size={20} /></span><div><small>Our vision</small><p>{about.vision}</p></div></div>
           </div>
         </div>
       </section>
+
       <section className="section alt" id="trainers">
         <div className="wrap">
           <div className="sec-head" data-reveal><Eyebrow>Our trainers</Eyebrow><h2>Meet our German language <em className="accent red">trainers</em></h2></div>

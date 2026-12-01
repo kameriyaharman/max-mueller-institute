@@ -68,15 +68,10 @@ export default async function Online() {
           <div className="levels levels-lg mt" data-reveal>
             {courses.map((c) => <Link key={c.slug} href={`/${c.slug}`} className="lvl dark" title={`${c.name} – ${c.tag}`}>{c.code}</Link>)}
           </div>
-          <div className="btn-row mt center-row" data-reveal>
-            <Link className="btn btn-red" href={DEMO}><CalendarCheck size={17} /> Book a Free Online Demo</Link>
-            <a className="btn btn-green" href={waLink(g)} target="_blank" rel="noopener"><Brand name="whatsapp" size={17} /> WhatsApp Us</a>
-            <a className="btn btn-ghost" href={tel(g.phone1)}><Phone size={17} /> Call Now</a>
-          </div>
         </div>
       </section>
 
-      <CTA g={g} home={home} eyebrow="Live online classes" title="Book a Free" accent="Online Demo" sub="Experience a live online class with the trainer and find the right level and batch." demoLabel="Book a Free Online Demo" demoHref={DEMO} />
+      <CTA g={g} home={home} eyebrow="Live online classes" title="Book a Free" accent="Online Demo" sub="Experience a live online class with the trainer and find the right level and batch." demoLabel="Book Your Free Online Demo Class" demoHref={DEMO} />
     </>
   );
 }

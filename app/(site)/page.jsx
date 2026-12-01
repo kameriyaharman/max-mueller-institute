@@ -31,7 +31,7 @@ export default async function Home() {
             <p className="lead hero-sub">{home.hero_sub}</p>
             {home.hero_meta && <p className="hero-meta">{home.hero_meta.split('|').map((t) => <span key={t}>{t.trim()}</span>)}</p>}
             <div className="btn-row mt hero-btns">
-              <Link className="btn btn-red btn-lg" href="/free-demo"><CalendarCheck size={18} /> Book Free Demo</Link>
+              <Link className="btn btn-red btn-lg" href="/free-demo"><CalendarCheck size={18} /> Book Your Free Demo Class</Link>
               <Link className="btn btn-outline-light btn-lg" href="/german-courses#fees">View Courses &amp; Fees <ArrowRight size={18} className="arrow" /></Link>
               <a className="btn btn-green btn-lg" href={waLink(g)} target="_blank" rel="noopener"><Brand name="whatsapp" size={18} /> WhatsApp Us</a>
             </div>
@@ -70,13 +70,13 @@ export default async function Home() {
             <div><Eyebrow>Courses</Eyebrow><h2>{home.courses_title} <em className="accent red">– {home.courses_accent}</em></h2></div>
             <p className="muted">{home.courses_sub}</p>
           </div>
-          <div className="grid4">
+          <div className="grid4 course-grid">
             {courses.map((c, i) => <CourseCard key={c.slug} c={c} delay={(i % 4) + 1} />)}
             <aside className="ccard dark-card" data-reveal data-reveal-delay="4">
               <span className="ib yellow"><Icon name="lightbulb" size={22} /></span>
-              <h3>Not sure which level is right for you?</h3>
+              <h3>Find Your German Language Level</h3>
               <p>Take a free demo — the trainer will suggest the right level and batch.</p>
-              <Link className="btn btn-yellow" href="/free-demo">Book a Free Demo <ArrowRight size={16} className="arrow" /></Link>
+              <Link className="btn btn-red" href="/free-demo">Book Your Free Demo Class <ArrowRight size={16} className="arrow" /></Link>
             </aside>
           </div>
         </div>
@@ -94,8 +94,8 @@ export default async function Home() {
               ))}
             </div>
           </div>
-          <div className="collage" data-reveal data-reveal-delay="2">
-            {(home.who_images || []).slice(0, 3).map((src, i) => <img key={i} src={src} alt="German language learners at Max Mueller Institute" loading="lazy" className={`c${i}`} />)}
+          <div className="collage single" data-reveal data-reveal-delay="2">
+            {(home.who_images || []).slice(0, 1).map((src) => <img key={src} src={src} alt="German language learners at Max Mueller Institute" loading="lazy" />)}
           </div>
         </div>
       </section>
@@ -109,9 +109,13 @@ export default async function Home() {
           <div data-reveal data-reveal-delay="2">
             <Eyebrow>Why choose us</Eyebrow>
             <h2>{home.why_title} <em className="accent red">{home.why_accent}</em></h2>
-            <ul className="checks grid2 mt">
-              {(home.why_points || []).map((w) => <li key={w}><CircleCheck size={18} /> {w}</li>)}
+            <ul className="checks grid2 why-list mt">
+              {(home.why_points || []).map((w) => <li key={w}><CircleCheck size={17} /> {w}</li>)}
             </ul>
+            <div className="why-cta">
+              <Link className="btn btn-red btn-lg" href="/free-demo"><CalendarCheck size={18} /> Book Your Free Demo Class</Link>
+              <span className="muted small">Meet the trainer and find the right level — free, no obligation.</span>
+            </div>
           </div>
         </div>
       </section>
@@ -122,12 +126,12 @@ export default async function Home() {
             {home.levels_html && <div className="prose" data-reveal>
               <Eyebrow>CEFR levels</Eyebrow><h2>{home.levels_title}</h2>
               <div dangerouslySetInnerHTML={{ __html: home.levels_html }} />
-              <div className="levels mt">{courses.map((c) => <Link key={c.slug} href={`/${c.slug}`} className="lvl dark">{c.code}</Link>)}</div>
+              <div className="level-grid mt">{courses.map((c) => <Link key={c.slug} href={`/${c.slug}`} className="level-tile"><b>{c.code.replace(/\s*level/i, '')}</b><span>{c.tag}</span><small>{c.duration}</small></Link>)}</div>
             </div>}
             {home.study_html && <div className="prose card-pad" style={{ background: '#fff' }} data-reveal data-reveal-delay="2">
               <Eyebrow>Study in Germany</Eyebrow><h2>{home.study_title}</h2>
               <Html html={home.study_html} className="" />
-              <Link className="btn btn-ghost mt" href="/consulting">Learn more <ArrowRight size={16} className="arrow" /></Link>
+              <Link className="text-link mt" href="/consulting">Learn more about study in Germany <ArrowRight size={16} className="arrow" /></Link>
             </div>}
           </div>
         </section>

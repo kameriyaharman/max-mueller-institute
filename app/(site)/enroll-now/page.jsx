@@ -39,7 +39,7 @@ export default async function EnrollNow({ searchParams }) {
             <h2 className="mt-sm">A-Level | B-Level | C-Level</h2>
             <p className="muted">Online &amp; offline classes at our Hauz Khas, Delhi centre.</p>
             <ul className="checks mt">
-              <li><CircleCheck size={18} /> Free demo class before you enrol</li>
+              <li><CircleCheck size={18} /> Free demo class before you enroll</li>
               <li><CircleCheck size={18} /> A1 to C2 levels</li>
               <li><CircleCheck size={18} /> Online &amp; offline batches</li>
             </ul>
