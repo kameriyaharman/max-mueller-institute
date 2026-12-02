@@ -83,7 +83,7 @@ async function CoursePage({ c }) {
               <span className="chip sm"><Clock size={14} /> {c.duration}</span>
               <span className="chip sm"><IndianRupee size={14} /> {feeText(c).replace('₹', '')}</span>
               <span className="chip sm"><Monitor size={14} /> Online and Classroom Learning</span>
-              <span className="chip sm"><Award size={14} /> Certificate</span>
+              <span className="chip sm"><Award size={14} /> Course Completion Certificate</span>
             </div>
             <div className="btn-row">
               <a className="btn btn-red" href="#demo"><CalendarCheck size={17} /> Book Your Free Demo Class</a>
