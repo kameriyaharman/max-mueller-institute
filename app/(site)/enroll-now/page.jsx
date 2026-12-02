@@ -5,7 +5,7 @@ import EnrollForm from '@/components/EnrollForm';
 import { submitEnquiry } from '@/lib/actions';
 import { getGeneral, getPage } from '@/lib/data';
 import { meta, breadcrumbSchema } from '@/lib/seo';
-import { tel, waLink } from '@/lib/util';
+import { tel, waLink , payLink } from '@/lib/util';
 
 const PATH = '/enroll-now';
 const DEF = {
@@ -43,11 +43,11 @@ export default async function EnrollNow({ searchParams }) {
               <li><CircleCheck size={18} /> A1 to C2 levels</li>
               <li><CircleCheck size={18} /> Online &amp; offline batches</li>
             </ul>
-            {g.payment_link && <div className="box mt reg-pay">
+            <div className="box mt reg-pay">
               <b><CreditCard size={17} /> Online payment</b>
-              <p className="muted">An online payment facility is also available.</p>
-              <a className="btn btn-yellow" href={g.payment_link} target="_blank" rel="noopener"><CreditCard size={17} /> Pay Online</a>
-            </div>}
+              <p className="muted">Pay your course fee securely online via Razorpay (UPI, cards, net banking).</p>
+              <a className="btn btn-yellow" href={payLink(g)} target="_blank" rel="noopener"><CreditCard size={17} /> Pay Online</a>
+            </div>
             <div className="btn-row mt">
               <a className="btn btn-green" href={waLink(g)} target="_blank" rel="noopener"><Brand name="whatsapp" size={17} /> WhatsApp</a>
               <a className="btn btn-ghost" href={tel(g.phone1)}><Phone size={17} /> Call {g.phone1}</a>

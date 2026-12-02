@@ -5,7 +5,7 @@ import { ContactForm } from '@/components/forms';
 import { submitEnquiry } from '@/lib/actions';
 import { getGeneral, getPage, getCourses } from '@/lib/data';
 import { meta, breadcrumbSchema } from '@/lib/seo';
-import { tel, waLink, mapSrc } from '@/lib/util';
+import { tel, waLink, mapSrc, payLink } from '@/lib/util';
 
 const PATH = '/contact';
 export async function generateMetadata() {
@@ -29,7 +29,7 @@ export default async function Contact({ searchParams }) {
             <a className="info" href={`mailto:${g.email}`}><span className="ib yellow"><Mail size={19} /></span><div><small>Email</small><b>{g.email}</b></div></a>
             {g.hours && <div className="info"><span className="ib yellow"><Clock size={19} /></span><div><small>Opening hours</small><b>{g.hours}</b></div></div>}
             <a className="info" href={waLink(g)} target="_blank" rel="noopener"><span className="ib green"><Brand name="whatsapp" size={19} /></span><div><small>WhatsApp</small><b>Chat with admissions</b></div></a>
-            {g.payment_link && <a className="info" href={g.payment_link} target="_blank" rel="noopener"><span className="ib yellow"><CreditCard size={19} /></span><div><small>Already enrolled?</small><b>Pay fees online</b></div></a>}
+            <a className="info" href={payLink(g)} target="_blank" rel="noopener"><span className="ib yellow"><CreditCard size={19} /></span><div><small>Already enrolled?</small><b>Pay fees online</b></div></a>
           </div>
           <div className="form-card contact-form" data-reveal data-reveal-delay="2">
             <ContactForm action={submitEnquiry} courses={courses.map((c) => ({ slug: c.slug, name: c.name }))} initialTab={sp?.tab === 'demo' ? 'demo' : 'contact'} selected={sp?.course || ''} />

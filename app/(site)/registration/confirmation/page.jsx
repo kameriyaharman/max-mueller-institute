@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CircleCheck, Download, Phone, Mail, BookOpen } from 'lucide-react';
+import { CircleCheck, Download, Phone, Mail, BookOpen, CreditCard } from 'lucide-react';
 import Brand from '@/components/Brand';
 import TrackLead from '@/components/TrackLead';
 import * as db from '@/lib/db';
 import { getGeneral } from '@/lib/data';
 import { SECTIONS, display } from '@/lib/registration';
 import { meta } from '@/lib/seo';
-import { tel, waLink } from '@/lib/util';
+import { tel, waLink, payLink } from '@/lib/util';
 
 export async function generateMetadata() {
   return meta({ title: 'Registration Received | Max Mueller Institute', path: '/registration/confirmation', noindex: true });
@@ -31,9 +31,10 @@ export default async function Confirmation({ searchParams }) {
           <div className="reg-no"><small>Your registration number</small><b>{r.reg_no}</b></div>
           <div className="btn-row center mt">
             <a className="btn btn-red btn-lg" href={`/registration/acknowledgement?t=${t}`}><Download size={18} /> Download acknowledgement (PDF)</a>
+            <a className="btn btn-dark btn-lg" href={payLink(g)} target="_blank" rel="noopener"><CreditCard size={18} /> Pay Course Fee Online</a>
             <a className="btn btn-green" href={waLink(g, `Hello, my registration number is ${r.reg_no}.`)} target="_blank" rel="noopener"><Brand name="whatsapp" size={17} /> WhatsApp us</a>
           </div>
-          <p className="muted small mt-sm">{r.email ? <>A confirmation with these details is being sent to <b>{r.email}</b>. </> : null}Your registration is subject to verification and admission confirmation. Payments are marked as received only after verification.</p>
+          <p className="muted small mt-sm">{r.email ? <>A confirmation with these details is being sent to <b>{r.email}</b>. </> : null}Your registration is subject to verification and admission confirmation. Paying online? Please mention your registration number <b>{r.reg_no}</b> in the Razorpay payment notes. Payments are marked as received only after verification.</p>
         </div>
         <div className="reg-summary">
           <h2>Submitted details</h2>

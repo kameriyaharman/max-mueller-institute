@@ -21,7 +21,7 @@ const Sec = ({ n, title, sub, children }) => (
   </fieldset>
 );
 
-export default function RegistrationForm({ action, packages, batches, selected, links }) {
+export default function RegistrationForm({ action, packages, batches, selected, links, payUrl }) {
   const [course, setCourse] = useState(selected || '');
   const [mode, setMode] = useState('');
   const [same, setSame] = useState(true);
@@ -110,8 +110,12 @@ export default function RegistrationForm({ action, packages, batches, selected, 
         <fieldset className="seg full"><legend>Payment preference</legend>
           {['Full Payment', 'Installment (subject to institute approval)'].map((v, i) => <label key={v}><input type="radio" name="pay_pref" value={v} defaultChecked={i === 0} /><span>{v}</span></label>)}
         </fieldset>
-        <F label="Payment method"><Select name="pay_method" options={['UPI', 'Bank Transfer', 'Other approved method']} placeholder="Select method" icon={CreditCard} /></F>
-        <F label="Transaction ID / reference" icon={Hash}><input name="txn_id" placeholder="If already paid" maxLength={80} /></F>
+        <div className="full reg-pay-online">
+          <div><b><CreditCard size={17} /> Pay online</b><small>Secure payment via Razorpay — UPI, cards, net banking. Opens in a new tab.</small></div>
+          <a className="btn btn-red" href={payUrl} target="_blank" rel="noopener"><CreditCard size={17} /> Pay Online</a>
+        </div>
+        <F label="Payment method"><Select name="pay_method" options={['Online (Razorpay)', 'UPI', 'Bank Transfer', 'Other approved method']} placeholder="Select method" icon={CreditCard} /></F>
+        <F label="Transaction ID / reference" icon={Hash}><input name="txn_id" placeholder="Razorpay payment ID / UTR, if already paid" maxLength={80} /></F>
       </Sec>
 
       <Sec n="7" title="Declaration & consent">

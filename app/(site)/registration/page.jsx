@@ -6,7 +6,7 @@ import { submitRegistration } from '@/lib/reg-actions';
 import { packagesFrom, inr } from '@/lib/reg-shared';
 import { getGeneral, getPage, upcomingBatches } from '@/lib/data';
 import { meta, breadcrumbSchema } from '@/lib/seo';
-import { tel, waLink, fmtDate } from '@/lib/util';
+import { tel, waLink, fmtDate, payLink } from '@/lib/util';
 
 const PATH = '/registration';
 const DEF = {
@@ -49,7 +49,7 @@ export default async function Registration({ searchParams }) {
           <div className="form-card reg-card" data-reveal>
             <h2>Student registration &amp; admission form</h2>
             <p className="muted form-note">Fields marked * are required.</p>
-            <RegistrationForm action={submitRegistration} packages={packages} batches={avail} selected={selected} links={links} />
+            <RegistrationForm action={submitRegistration} packages={packages} batches={avail} selected={selected} links={links} payUrl={payLink(g)} />
           </div>
           <aside className="reg-side">
             <div className="box" data-reveal>
@@ -71,6 +71,7 @@ export default async function Registration({ searchParams }) {
                 <li><Mail size={16} /> <a href={`mailto:${g.email || 'info@maxmuellerinstitute.com'}`}>{g.email || 'info@maxmuellerinstitute.com'}</a></li>
                 <li><FileText size={16} /> <span><a href="/privacy-policy">Privacy Policy</a> · <a href={links.terms}>Terms &amp; Conditions</a> · <a href={links.admission}>Refund &amp; Cancellation Policy</a></span></li>
               </ul>
+              <a className="btn btn-red btn-block mt-sm" href={payLink(g)} target="_blank" rel="noopener">Pay Fees Online</a>
               <a className="btn btn-green btn-block mt-sm" href={waLink(g)} target="_blank" rel="noopener"><Brand name="whatsapp" size={17} /> WhatsApp us</a>
             </div>
           </aside>
