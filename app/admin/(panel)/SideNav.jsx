@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Inbox, GraduationCap, CalendarDays, Users, Star, FileStack, Newspaper, Image as ImageIcon,
-  PanelsTopLeft, Settings, CornerDownRight, RefreshCw, KeyRound, ClipboardList,
+  PanelsTopLeft, Settings, CornerDownRight, RefreshCw, KeyRound, ClipboardList, Mail,
 } from 'lucide-react';
 
 export default function SideNav({ sections }) {
@@ -30,6 +30,7 @@ export default function SideNav({ sections }) {
       {sections.map((s) => <L key={s.key} href={`/admin/settings/${s.key}`} icon={PanelsTopLeft}>{s.title}</L>)}
       <small>Settings</small>
       <L href="/admin/settings/general" icon={Settings}>Site settings</L>
+      <L href="/admin/email" icon={Mail}>Email (Resend)</L>
       <L href="/admin/r/redirects" icon={CornerDownRight}>Redirects</L>
       <L href="/admin/import" icon={RefreshCw}>Import old site</L>
       <L href="/admin/account" icon={KeyRound}>My account</L>
