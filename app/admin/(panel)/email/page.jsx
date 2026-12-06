@@ -1,6 +1,6 @@
 import { Mail, Send, CircleCheck, CircleAlert, ExternalLink } from 'lucide-react';
 import * as db from '@/lib/db';
-import { mailConfig } from '@/lib/mailer';
+import { mailConfig, explainMailError } from '@/lib/mailer';
 import { saveEmailSettings, sendTestEmail } from '@/lib/admin-actions';
 
 const fmt = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—');
@@ -10,6 +10,8 @@ export default async function EmailSettings({ searchParams }) {
   const s = (await db.getSetting('email')) || {};
   const st = (await db.getSetting('email_status')) || {};
   const cfg = await mailConfig();
+  const log = await db.all('SELECT * FROM mail_log ORDER BY id DESC LIMIT 50').catch(() => []);
+  const hint = explainMailError(st.last_error_msg);
   const key = String(s.resend_api_key || '');
   const masked = key ? `${key.slice(0, 3)}…${key.slice(-4)}` : '';
   const Chk = ({ name, label }) => <label className="check"><input type="checkbox" name={name} defaultChecked={s[name] !== false} /> {label}</label>;
@@ -18,11 +20,12 @@ export default async function EmailSettings({ searchParams }) {
       <div className="page-head"><h1><Mail size={22} /> Email (Resend)</h1></div>
       {sp?.saved && <p className="flash ok">Saved.</p>}
       {sp?.test === 'ok' && <p className="flash ok">Test email sent to {sp.to}. Check the inbox (and spam).</p>}
-      {sp?.test === 'fail' && <p className="flash err">Test email failed: {sp.msg}</p>}
+      {sp?.test === 'fail' && <p className="flash err">Test email failed: {sp.msg}{explainMailError(sp.msg) && <><br /><b>What to do:</b> {explainMailError(sp.msg)}</>}</p>}
 
       <div className="card">
         <h2>Status</h2>
         <p>{cfg.provider === 'resend' ? <><CircleCheck size={16} color="#16a34a" /> Sending through <b>Resend</b>{!s.resend_api_key && ' (key from the RESEND_API_KEY variable)'}.</> : cfg.provider === 'smtp' ? <><CircleCheck size={16} color="#16a34a" /> Sending through <b>SMTP</b> (server variables).</> : <><CircleAlert size={16} color="#d97706" /> Not configured — add a Resend API key below. Enquiries and registrations are still saved in admin.</>}</p>
+        {hint && st.last_error > (st.last_ok || '') && <p className="flash err"><b>Why emails are failing:</b> {hint}</p>}
         <p className="muted small">Last sent: {fmt(st.last_ok)}{st.last_ok_to ? ` → ${st.last_ok_to}` : ''} · Last error: {fmt(st.last_error)}{st.last_error_msg ? ` — ${st.last_error_msg}` : ''}</p>
       </div>
 
@@ -54,6 +57,24 @@ export default async function EmailSettings({ searchParams }) {
           <label>Send to<input name="to" type="email" required placeholder="you@example.com" /></label>
           <div className="full"><button className="btn"><Send size={15} /> Send test email</button></div>
         </form>
+      </div>
+
+      <div className="card">
+        <h2>Email log (last 50)</h2>
+        <div className="tw"><table className="t">
+          <thead><tr><th>Time</th><th>Email</th><th>To</th><th>Result</th></tr></thead>
+          <tbody>
+            {log.map((m) => (
+              <tr key={m.id}>
+                <td className="nowrap">{fmt(m.created_at)}</td>
+                <td>{m.kind || '—'}<br /><small className="muted">{m.subject}</small></td>
+                <td><small>{m.recipients}</small></td>
+                <td>{m.ok ? <span className="st" style={{ color: '#166534' }}>Sent</span> : <><span className="st" style={{ color: '#991b1b' }}>Failed</span><br /><small>{m.error}</small>{explainMailError(m.error) && <><br /><small className="muted">{explainMailError(m.error)}</small></>}</>}</td>
+              </tr>
+            ))}
+            {!log.length && <tr><td colSpan={4} className="muted">No emails attempted yet.</td></tr>}
+          </tbody>
+        </table></div>
       </div>
 
       <div className="card">
