@@ -36,9 +36,9 @@ export default async function Registration({ searchParams }) {
   const links = { privacy: '/privacy-policy', terms: g.terms_url || '/terms-of-use', admission: g.admission_policy_url || '/refund-and-cancellation-policy' };
   const crumbs = [{ name: 'Student Registration', url: PATH }];
   const steps = [
-    [ClipboardList, 'Fill the form', 'Your details, course package, learning mode and batch preference.'],
-    [BadgeCheck, 'Get your registration number', 'Issued instantly (e.g. MMI-2027-0001) with a PDF acknowledgement.'],
-    [CalendarCheck, 'Admission confirmation', 'Our admissions team verifies your details and confirms your batch.'],
+    [ClipboardList, '1. Your details', 'Name, mobile, email and city — takes 1 minute.'],
+    [BadgeCheck, '2. Choose your course', 'Online or classroom, schedule, and your level or combo pack.'],
+    [CalendarCheck, '3. Pay online', 'Get your registration number and pay securely via Razorpay.'],
   ];
   return (
     <>
@@ -47,8 +47,8 @@ export default async function Registration({ searchParams }) {
       <section className="section alt">
         <div className="wrap reg-grid">
           <div className="form-card reg-card" data-reveal>
-            <h2>Student registration &amp; admission form</h2>
-            <p className="muted form-note">Fields marked * are required.</p>
+            <h2>Register in 3 easy steps</h2>
+            <p className="muted form-note">Takes about 2 minutes. Fields marked * are required.</p>
             <RegistrationForm action={submitRegistration} packages={packages} batches={avail} selected={selected} links={links} payUrl={payLink(g)} />
           </div>
           <aside className="reg-side">
